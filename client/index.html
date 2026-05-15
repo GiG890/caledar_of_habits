@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Календарь привычек</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #dac6a9;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            color: #6B4E3D;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .card {
+            background: #FFFAF0;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            border: 1px solid #FFDEAD;
+        }
+        h1 {
+            font-size: 28px;
+            margin: 0 0 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #9B6A4B;
+        }
+        h2 {
+            font-size: 20px;
+            margin: 0 0 15px 0;
+            color: #BB8A6A;
+        }
+        .emoji {
+            font-size: 32px;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #FFDEAD;
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: inherit;
+            background: #FFFFFF;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #DEB887;
+            box-shadow: 0 0 0 2px rgba(222, 184, 135, 0.2);
+        }
+        button {
+            background: #F5DEB3;
+            color: #6B4E3D;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 5px 5px 5px 0;
+            transition: all 0.2s;
+        }
+        button:hover {
+            background: #DEB887;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        button.secondary {
+            background: #FFEFD5;
+        }
+        button.secondary:hover {
+            background: #FFE4B5;
+        }
+        button.danger {
+            background: #FFEBCD;
+            color: #B57A5A;
+        }
+        button.danger:hover {
+            background: #FFDEAD;
+        }
+        .habit-item {
+            background: #FFFAF0;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 10px 0;
+            border-left: 5px solid #DEB887;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        }
+        .habit-actions {
+            margin-top: 10px;
+        }
+        .habit-actions button {
+            padding: 8px 15px;
+            font-size: 12px;
+            margin-right: 8px;
+        }
+        .result-area {
+            background: #FFFFFF;
+            padding: 15px;
+            border-radius: 12px;
+            font-family: monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #FFDEAD;
+        }
+        .row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .row input {
+            flex: 1;
+        }
+        .inline-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .tag {
+            background: #F5DEB3;
+            color: #6B4E3D;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        hr {
+            border: none;
+            border-top: 2px dashed #FFDEAD;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>
+                <span class="emoji"></span>
+                Календарь привычек
+            </h1>
+            <p style="color: #666; margin-bottom: 20px;">Маленькими шагами к большим изменениям</p>
+
+            <h2>Создать новую привычку</h2>
+            <input type="text" id="newName" placeholder="Название (например: Прогулка)" style="width: 100%;">
+            <input type="text" id="newDesc" placeholder="Описание (например: 30 минут)">
+            <input type="date" id="newDate">
+            <button onclick="createHabit()" style="width: 100%; margin-top: 10px;">Сохранить привычку</button>
+
+            <hr>
+
+            <h2>Найти / удалить / обновить по ID</h2>
+            <div class="row">
+                <input type="number" id="habitId" placeholder="ID привычки" value="1" min="1">
+                <button onclick="getHabitById()">Найти</button>
+                <button onclick="deleteHabit()" class="danger">Удалить</button>
+            </div>
+
+            <div style="margin-top: 15px;">
+                <input type="text" id="updateName" placeholder="Новое название">
+                <input type="text" id="updateDesc" placeholder="Новое описание">
+                <button onclick="updateHabit()" class="secondary">Обновить</button>
+            </div>
+
+            <hr>
+
+            <h2>Поиск привычек</h2>
+            <div class="row">
+                <input type="text" id="searchInput" placeholder="Введите название...">
+                <button onclick="searchHabits()"> Найти</button>
+                <button onclick="loadAllHabits()" class="secondary">Показать все</button>
+            </div>
+
+            <h2>Все привычки</h2>
+            <button onclick="loadAllHabits()">Загрузить / Обновить список</button>
+            <button onclick="clearResult()" class="secondary">Очистить результат</button>
+
+            <h2 style="margin-top: 20px;">Результат</h2>
+            <div id="result" class="result-area">Нажми на кнопку, чтобы увидеть результат...</div>
+        </div>
+
+
+        <hr>
+
+        <h2>Мои привычки на этот месяц</h2>
+        <div id="habitTableContainer" style="overflow-x: auto;">
+            <table id="habitTable" style="width: 100%; border-collapse: collapse; background: #FFFAF0; border-radius: 20px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+            </table>
+        </div>
+        <div style="margin: 10px 0;">
+            <button onclick="loadHabitTable()" class="secondary"> Обновить таблицу</button>
+        </div>
+
+        <hr>
+
+        <h2>Статистика и календарь</h2>
+        <div class="row">
+            <select id="statsHabitId" style="flex: 1;">
+                <option value="">Выберите привычку</option>
+            </select>
+            <input type="month" id="statsMonth" value="2026-05">
+            <button onclick="loadStats()">Показать статистику</button>
+        </div>
+
+        <div id="statsResult" class="result-area" style="margin-top: 15px;">
+            Выберите привычку и месяц
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
