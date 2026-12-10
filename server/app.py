@@ -121,7 +121,7 @@ def index():
     return send_from_directory('../client', 'index.html')
 
 @app.route('/<path:path>')
-def static_files(path):
+def serve_static(path):
     return send_from_directory('../client', path)
 
 if __name__ == '__main__':
